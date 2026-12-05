@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { travelGallery } from './passage'
 import { Contact, Story } from './Story'
 import { Hero } from './Hero'
 import { Header } from './Header'
@@ -7,119 +9,90 @@ import { Gallery } from './Gallery'
 import { Opening } from './Opening'
 import { RoomPage, CvPage } from './Rooms'
 import { roomById } from './data/portfolio'
-import {
-  frameDoor,
-  frame,
-  readPage,
-  reducedMotion,
-  showAnchor,
-  type Page,
-  type Passage,
-} from './route'
+import { readPage, reducedMotion, showAnchor, type Page } from './route'
 
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-const home: Page = { kind: 'home', anchor: 'rooms' }
+const galleryPage: Page = { kind: 'home', anchor: 'rooms' }
+
 function App() {
   const [page, setPage] = useState(() => readPage(new URL(location.href)))
   const [intro, setIntro] = useState(() => !reducedMotion())
-  const [passage, setPassage] = useState<Passage | null>(null)
-  const display = useRef<Page>(page)
-  const travelling = useRef(false)
-  const version = useRef(0)
+  const display = useRef(page)
+  const layer = useRef<HTMLDivElement>(null)
+  const trip = useRef<AbortController | null>(null)
   const finishIntro = useCallback(() => setIntro(false), [])
-  const paint = (next: Page) => {
-    display.current = next
-    setPage(next)
-  }
-  const navigate = useCallback(async (next: Page) => {
-    const ticket = ++version.current
+  const navigate = useCallback((next: Page) => {
     const current = display.current
-    const active = () => ticket === version.current
-    const step = async (ms: number) => {
-      await pause(ms)
-      return active()
-    }
-    const finish = (page: Page) => {
-      paint(page)
-      travelling.current = false
-      setPassage(null)
-      void frame().then(() => {
-        if (!active()) return
-        showAnchor(page.anchor)
-        const main = document.querySelector<HTMLElement>('main')
-        if (main) {
-          main.tabIndex = -1
-          main.focus({ preventScroll: true })
-        }
-      })
-    }
+    const interrupted = trip.current !== null
+    trip.current?.abort()
+    trip.current = null
+    const overlay = layer.current!
+    const shade = overlay.querySelector<HTMLElement>('.portal-veil')!
+    shade.style.opacity = '0'
+    document.documentElement.removeAttribute('data-passing')
     setIntro(false)
-    if (
-      next.kind !== 'room' ||
-      reducedMotion() ||
-      (current.kind === 'room' && current.room === next.room && !travelling.current)
-    ) {
-      if (next.kind === 'home' && current.kind === 'home' && !travelling.current) {
-        paint(next)
-        setPassage(null)
-        showAnchor(next.anchor, true)
-      } else finish(next)
-      return
+    const paint = (target: Page) => {
+      display.current = target
+      flushSync(() => setPage(target))
     }
-    travelling.current = true
-    const target = next.room
-    if (current.kind !== 'home') {
-      const old = current.kind === 'room' ? current.room : target
-      setPassage({ stage: 'cover', door: old })
-      if (!(await step(240))) return
-      paint(home)
-      setPassage({ stage: 'return', door: old })
-      await frame()
-      if (!active()) return
-      showAnchor('rooms')
-      frameDoor(old)
-      if (!(await step(180))) return
-      setPassage({ stage: 'close', door: old })
-      if (!(await step(540))) return
-    } else {
-      setPassage({ stage: 'choose', door: target })
-      const gallery = document.getElementById('rooms'),
-        near = gallery && Math.abs(gallery.getBoundingClientRect().top - 68) < 95
-      if (!near) {
-        showAnchor('rooms', true)
-        if (!(await step(420))) return
-        showAnchor('rooms')
+    const arrive = () => {
+      paint(next)
+      showAnchor(next.anchor)
+      const target =
+        document.getElementById(next.anchor) ?? document.querySelector<HTMLElement>('main')
+      if (target) {
+        if (!target.matches('a[href], button, input, select, textarea, [tabindex]'))
+          target.tabIndex = -1
+        target.focus({ preventScroll: true })
       }
     }
-    setPassage({ stage: 'choose', door: target })
-    await frame()
-    if (!active()) return
-    frameDoor(target)
-    if (!(await step(170))) return
-    setPassage({ stage: 'open', door: target })
-    if (!(await step(470))) return
-    setPassage({ stage: 'enter', door: target })
-    if (!(await step(540))) return
-    paint(next)
-    setPassage({ stage: 'reveal', door: target })
-    await frame()
-    if (!active()) return
-    showAnchor(next.anchor)
-    if (!(await step(170))) return
-    finish(next)
+    const roomChange =
+      next.kind === 'room' && (current.kind !== 'room' || current.room !== next.room || interrupted)
+    const backToWall = next.kind === 'home' && next.anchor === 'rooms' && current.kind === 'room'
+    if (reducedMotion() || document.hidden || (!roomChange && !backToWall)) {
+      if (next.kind === 'home' && current.kind === 'home' && !interrupted) {
+        paint(next)
+        showAnchor(next.anchor, true)
+      } else arrive()
+      return
+    }
+    const controller = new AbortController()
+    trip.current = controller
+    document.documentElement.setAttribute('data-passing', '')
+    void travelGallery({
+      from: current.kind === 'room' ? current.room : undefined,
+      to: next.kind === 'room' ? next.room : undefined,
+      homeVisible: current.kind === 'home',
+      showGallery: () => {
+        if (display.current.kind !== 'home') paint(galleryPage)
+      },
+      arrive,
+      layer: overlay,
+      signal: controller.signal,
+    })
+      .catch(() => {
+        if (!controller.signal.aborted) arrive()
+      })
+      .finally(() => {
+        if (trip.current !== controller) return
+        shade.style.opacity = '0'
+        trip.current = null
+        document.documentElement.removeAttribute('data-passing')
+      })
   }, [])
   useEffect(() => {
-    const onPop = () => {
-      void navigate(readPage(new URL(location.href)))
+    const onPop = () => navigate(readPage(new URL(location.href)))
+    const finishHiddenTrip = () => {
+      if (document.hidden && trip.current) onPop()
     }
     history.scrollRestoration = 'manual'
     window.addEventListener('popstate', onPop)
-    const original = readPage(new URL(location.href))
-    void frame().then(() => {
-      if (version.current === 0) showAnchor(original.anchor)
-    })
+    document.addEventListener('visibilitychange', finishHiddenTrip)
+    const initial = requestAnimationFrame(() => showAnchor(readPage(new URL(location.href)).anchor))
     return () => {
+      cancelAnimationFrame(initial)
+      trip.current?.abort()
       window.removeEventListener('popstate', onPop)
+      document.removeEventListener('visibilitychange', finishHiddenTrip)
     }
   }, [navigate])
   useEffect(() => {
@@ -173,7 +146,7 @@ function App() {
           <main id="main-content">
             <div id="top" />
             <Hero />
-            <Gallery passage={passage} />
+            <Gallery />
             <Story />
           </main>
         ) : page.kind === 'room' ? (
@@ -188,7 +161,9 @@ function App() {
         )}
         <Contact />
       </div>
-      <div className="portal-veil" aria-hidden="true" data-stage={passage?.stage} />
+      <div className="passage-layer" aria-hidden="true" ref={layer}>
+        <div className="portal-veil" />
+      </div>
     </div>
   )
 }

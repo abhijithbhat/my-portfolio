@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowUpRight, FileText } from 'lucide-react'
 import { reducedMotion } from './route'
 import './portrait.css'
 
-const roles = ['ML student', 'AI product builder', 'Python developer', 'Flutter developer']
+const roles = ['AIML student', 'AI product builder', 'Python developer', 'Flutter developer']
 function Calendar() {
   const [leaf, setLeaf] = useState({ index: 0, previous: -1, turn: 0 })
   const [paused, setPaused] = useState(false)
@@ -51,50 +51,15 @@ function Calendar() {
   )
 }
 function Portrait() {
-  const figure = useRef<HTMLElement>(null)
-  function reveal(e: React.PointerEvent<HTMLElement>) {
-    const node = figure.current
-    if (!node) return
-    const rect = node.getBoundingClientRect()
-    node.style.setProperty('--x', e.clientX - rect.left + 'px')
-    node.style.setProperty('--y', e.clientY - rect.top + 'px')
-    node.classList.add('active')
-  }
-  function clear() {
-    figure.current?.classList.remove('active')
-  }
   return (
     <div className="portrait-stage">
       <div className="portrait-arch" />
       <div className="portrait-arch inner" />
-      <figure
-        ref={figure}
-        className="portrait-art"
-        onPointerMove={reveal}
-        onPointerEnter={(e) => {
-          if (e.pointerType !== 'touch') reveal(e)
-        }}
-        onPointerDown={reveal}
-        onPointerLeave={clear}
-        onPointerCancel={clear}
-        onPointerUp={(e) => {
-          if (e.pointerType !== 'mouse') clear()
-        }}
-      >
+      <figure className="portrait-art">
         <img
           src="/media/abhijith.jpg"
-          className="portrait-mono"
           alt="Abhijith M Bhat"
           fetchPriority="high"
-          width="1254"
-          height="1254"
-          draggable="false"
-        />
-        <img
-          src="/media/abhijith.jpg"
-          className="portrait-color"
-          alt=""
-          aria-hidden="true"
           width="1254"
           height="1254"
           draggable="false"

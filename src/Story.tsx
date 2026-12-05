@@ -4,11 +4,14 @@ import { milestones, email, github, linkedIn, leetCode } from './data/portfolio'
 import { reducedMotion } from './route'
 
 export function Story() {
+  const section = useRef<HTMLElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const [active, setActive] = useState(0)
   useEffect(() => {
     const el = list.current
-    if (!el) return
+    const story = section.current
+    if (!el || !story) return
+    let visible = false
     let raf = 0
     const update = () => {
       raf = 0
@@ -19,12 +22,18 @@ export function Story() {
       setActive(chosen)
     }
     const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update)
+      if (visible && !raf) raf = requestAnimationFrame(update)
     }
-    update()
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      story.toggleAttribute('data-visible', visible)
+      if (visible) schedule()
+    })
+    observer.observe(story)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
@@ -36,25 +45,35 @@ export function Story() {
       block: 'center',
     })
   return (
-    <section id="my-story" className="story section">
+    <section
+      ref={section}
+      id="my-story"
+      className="story section"
+      aria-labelledby="journey-heading"
+    >
       <div className="story-grid wrap">
         <div className="story-side">
           <div className="dial-art" aria-hidden="true">
-            <i />
-            <i />
-            <i />
+            <i className="clock-chapter" />
+            <i className="clock-minutes" />
+            <i className="clock-hand hour-hand" />
+            <i className="clock-hand minute-hand" />
+            <i className="clock-pivot" />
           </div>
           <div className="story-copy">
             <span className="eyebrow">
               <i className="rule" />
               My story
             </span>
-            <h2>
-              Let’s <em>rewind.</em>
+            <h2 id="journey-heading">
+              Let’s rewind <em>my tech journey.</em>
             </h2>
-            <div className="big-year">{milestones[active].year}</div>
             <div className="story-step">
-              <span className="micro">{milestones[active].date}</span>
+              <span className="micro">
+                {milestones[active].date === 'Now'
+                  ? 'Now · ' + milestones[active].year
+                  : milestones[active].date}
+              </span>
               <div>
                 <button
                   aria-label="Previous milestone"

@@ -12,10 +12,10 @@ import {
   Trophy,
 } from 'lucide-react'
 import { rooms, projects, projectHref } from './data/portfolio'
-import { frameDoor, type Passage } from './route'
+import { doorScrollLeft, reducedMotion } from './route'
 
 const symbols = [Orbit, GitPullRequest, Smartphone, Trophy, Layers3]
-export function Gallery({ passage }: { passage: Passage | null }) {
+export function Gallery() {
   const [index, setIndex] = useState(0)
   const [list, setList] = useState(false)
   const rail = useRef<HTMLDivElement>(null)
@@ -38,16 +38,15 @@ export function Gallery({ passage }: { passage: Passage | null }) {
   }, [])
   const nudge = (delta: number) => {
     const i = Math.max(0, Math.min(rooms.length - 1, index + delta))
-    frameDoor(rooms[i].id)
-    setIndex(i)
+    const door = document.getElementById('door-' + rooms[i].id)
+    if (door)
+      rail.current?.scrollTo({
+        left: doorScrollLeft(door),
+        behavior: reducedMotion() ? 'instant' : 'smooth',
+      })
   }
   return (
-    <section
-      id="rooms"
-      className="gallery section"
-      aria-labelledby="room-heading"
-      data-stage={passage?.stage}
-    >
+    <section id="rooms" className="gallery section" aria-labelledby="room-heading">
       <div className="wrap">
         <div className="section-title">
           <div>
@@ -62,35 +61,35 @@ export function Gallery({ passage }: { passage: Passage | null }) {
           <p>Open a door, or browse the project index below.</p>
         </div>
         <div className="gallery-stage">
-          <div className="wall-light" />
-          <div className="wall-base" />
+          <div className="gallery-wall" aria-hidden="true" />
+          <div className="gallery-floor" aria-hidden="true" />
           <div className="door-rail" ref={rail}>
             {rooms.map((room, i) => {
               const Mark = symbols[i]
-              const open =
-                passage?.door === room.id && ['return', 'open', 'enter'].includes(passage.stage)
               return (
                 <a
                   key={room.id}
                   id={'door-' + room.id}
-                  className={'door-link ' + room.material + (open ? ' is-open' : '')}
+                  className="door-link"
                   href={'/rooms/' + room.id}
                   aria-label={'Enter ' + room.name}
-                  style={{ '--paint': room.color } as CSSProperties}
                 >
-                  <div className="door-frame">
-                    <div className="door-interior">
-                      <i />
-                      <Mark size={28} strokeWidth={1} />
-                    </div>
-                    <div className="door-leaf">
-                      <i className="door-trim" />
-                      <span className="door-window">
-                        <Mark strokeWidth={1} />
-                      </span>
-                      <span className="door-plate">0{i + 1}</span>
-                      <span className="door-panels" />
-                      <i className="door-knob" />
+                  <div className="door-bay" aria-hidden="true">
+                    <i className="picture-light" />
+                    <div
+                      className="door-frame"
+                      style={
+                        { '--paint': room.color, '--grain-position': i * 25 + '%' } as CSSProperties
+                      }
+                    >
+                      <div className="door-interior">
+                        <span>
+                          <Mark size={23} strokeWidth={1.15} />
+                        </span>
+                      </div>
+                      <div className="door-leaf">
+                        <i className="door-pull" />
+                      </div>
                     </div>
                   </div>
                   <div className="door-caption">
