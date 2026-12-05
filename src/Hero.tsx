@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowUpRight, FileText } from 'lucide-react'
 import { reducedMotion } from './route'
-import './portrait.css'
 
 const roles = ['AIML student', 'AI product builder', 'Python developer', 'Flutter developer']
 function Calendar() {
@@ -57,7 +56,7 @@ function Portrait() {
       <div className="portrait-arch inner" />
       <figure className="portrait-art">
         <img
-          src="/media/abhijith.jpg"
+          src="/media/abhijith-portrait.webp"
           alt="Abhijith M Bhat"
           fetchPriority="high"
           width="1254"
