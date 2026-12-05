@@ -53,12 +53,16 @@
 .gallery .wrap {
   position: relative;
 }
-.gallery-stage {
+.gallery-exhibit {
   --rail-edge: clamp(20px, 3.15%, 45px);
+  --bay-gap: clamp(12px, 1.6vw, 24px);
   --caption-height: 62px;
   position: relative;
-  isolation: isolate;
   margin-top: clamp(23px, 3vw, 43px);
+}
+.gallery-stage {
+  position: relative;
+  isolation: isolate;
   border: 1px solid color-mix(in srgb, var(--wall-low) 63%, #a98752);
   border-radius: 5px;
   background: var(--wall-low);
@@ -121,7 +125,7 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
-  gap: clamp(12px, 1.6vw, 24px);
+  gap: var(--bay-gap);
   padding: 0 var(--rail-edge);
   position: relative;
   scrollbar-width: none;
@@ -132,6 +136,7 @@
   align-items: stretch;
   position: relative;
   min-width: 0;
+  transition: opacity 150ms ease-out;
   outline-offset: -2px !important;
 }
 .door-link:focus-visible {
@@ -336,6 +341,87 @@
     transform: translate(2px, -2px);
   }
 }
+/* The room label occupies two of the neighbouring bays, leaving the active door in place. */
+.room-preview-layer {
+  position: absolute;
+  inset: 0 0 var(--caption-height);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--bay-gap);
+  padding: 0 var(--rail-edge);
+  pointer-events: none;
+  visibility: hidden;
+  color: var(--sign-ink);
+}
+.gallery-exhibit[data-previewing] .room-preview-layer {
+  visibility: visible;
+}
+.room-preview {
+  margin-top: 20px;
+  margin-inline: clamp(6px, 1.6vw, 24px);
+  padding-left: clamp(12px, 1.5vw, 23px);
+  border-left: 1px solid var(--sign-arrow);
+  animation: room-label-in 180ms ease-out both;
+}
+.room-remark {
+  display: block;
+  font:
+    600 clamp(9px, 0.76vw, 11px) / 1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.room-preview h3 {
+  margin: 0.1em 0 0.28em;
+  font:
+    italic 400 clamp(31px, 3.3vw, 50px) / 1.12 'Instrument Serif',
+    Georgia,
+    serif;
+  color: inherit;
+}
+.room-preview ul {
+  display: grid;
+  gap: 0.42em;
+  list-style: none;
+  font-size: clamp(12px, 1.02vw, 16px);
+  line-height: 1.38;
+}
+.room-preview li {
+  display: grid;
+  grid-template-columns: 6px 1fr;
+  align-items: baseline;
+  gap: 0.7em;
+}
+.room-preview li::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  align-self: start;
+  margin-top: 0.55em;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+@keyframes room-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.gallery-exhibit[data-previewing] .door-link:not([data-preview-door], [data-entering]) {
+  opacity: 0.045;
+}
+.gallery-exhibit[data-previewing] .door-link:not([data-preview-door]) .door-caption {
+  opacity: 0;
+}
+html[data-passing] .room-preview-layer {
+  visibility: hidden;
+}
+
 html[data-passing] .door-rail {
   scroll-snap-type: none;
 }

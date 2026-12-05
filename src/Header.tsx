@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
+import { attachCord } from './cord'
 import { rooms } from './data/portfolio'
 import type { Page } from './route'
 
@@ -16,62 +17,63 @@ const date = new Intl.DateTimeFormat('en-GB', {
 })
 function ThemeCord() {
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light')
-  const [drag, setDrag] = useState(0)
-  const start = useRef<number | null>(null)
-  const blockClick = useRef(false)
-  function toggle() {
-    const next = document.documentElement.dataset.theme !== 'light'
-    document.documentElement.dataset.theme = next ? 'light' : 'dark'
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', next ? '#f3eee4' : '#191c1a')
-    try {
-      localStorage.setItem('amb-theme', next ? 'light' : 'dark')
-    } catch {
-      /* Theme still works for this visit. */
-    }
-    setLight(next)
-  }
+  const rig = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!rig.current) return
+    return attachCord(rig.current, () => {
+      const next = document.documentElement.dataset.theme !== 'light'
+      const theme = next ? 'light' : 'dark'
+      document.documentElement.dataset.theme = theme
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', next ? '#f3eee4' : '#191c1a')
+      try {
+        localStorage.setItem('amb-theme', theme)
+      } catch {
+        /* Theme still works for this visit. */
+      }
+      setLight(next)
+    })
+  }, [])
   return (
-    <button
-      className={'cord' + (drag ? ' pulled' : '')}
-      title="Pull to change theme"
-      aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'}
-      aria-pressed={light}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return
-        start.current = e.clientY
-        blockClick.current = false
-        e.currentTarget.setPointerCapture(e.pointerId)
-      }}
-      onPointerMove={(e) => {
-        if (start.current !== null) setDrag(Math.max(0, Math.min(48, e.clientY - start.current)))
-      }}
-      onPointerUp={(e) => {
-        if (start.current !== null && e.clientY - start.current > 12) {
-          toggle()
-          blockClick.current = true
-        }
-        start.current = null
-        setDrag(0)
-      }}
-      onPointerCancel={() => {
-        start.current = null
-        setDrag(0)
-      }}
-      onClick={() => {
-        if (!blockClick.current) toggle()
-        blockClick.current = false
-      }}
-    >
-      <span className="cord-assembly" style={{ transform: 'translateY(' + drag + 'px)' }}>
-        <i className="cord-line" />
-        <i className="cord-cap" />
-        <i className="cord-knob" />
-      </span>
-    </button>
+    <div ref={rig} className="cord-rig">
+      <svg className="cord-thread" width="1" height="100%" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="theme-cord-line" d="M0 0 V145" />
+        </defs>
+        <g fill="none" strokeLinecap="round">
+          <use
+            href="#theme-cord-line"
+            stroke="#17130f"
+            opacity=".26"
+            strokeWidth="4.5"
+            transform="translate(2.6 1)"
+          />
+          <use href="#theme-cord-line" stroke="#79694f" strokeWidth="3.6" />
+          <use href="#theme-cord-line" stroke="#e2d4b6" strokeWidth="2.35" />
+          <use href="#theme-cord-line" stroke="#998567" strokeWidth="1.9" strokeDasharray="1 3.2" />
+          <use
+            className="cord-grip"
+            href="#theme-cord-line"
+            stroke="transparent"
+            strokeWidth="13"
+          />
+        </g>
+      </svg>
+      <button
+        type="button"
+        className="cord"
+        title="Drag to swing. Pull down to switch theme."
+        aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'}
+        aria-pressed={light}
+      >
+        <i className="cord-cap" aria-hidden="true" />
+        <i className="cord-knob" aria-hidden="true" />
+      </button>
+    </div>
   )
 }
+
 export function Header({ page }: { page: Page }) {
   const [menu, setMenu] = useState(false)
   const [now, setNow] = useState(() => new Date())

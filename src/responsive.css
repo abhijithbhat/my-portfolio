@@ -14,7 +14,7 @@
   .hero-main {
     gap: 2%;
   }
-  .cord {
+  .cord-rig {
     right: -22px;
   }
   .hero h1 {
@@ -65,9 +65,9 @@
     right: auto;
     width: 28px;
   }
-  .cord {
+  .cord-rig {
     right: -8px;
-    height: 112px;
+    height: 88px;
   }
   .project-layout {
     grid-template-columns: 1fr 1fr;
@@ -171,64 +171,6 @@
   .contact-row > p {
     max-width: 430px;
     font-size: 15px;
-  }
-  .gallery-stage {
-    --caption-height: 50px;
-    margin-top: 23px;
-    --mobile-bay: clamp(148px, 48vw, 200px);
-  }
-  .door-rail {
-    display: flex;
-    align-items: end;
-    gap: clamp(15px, 3.7vw, 25px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    padding: 0 max(12px, calc((100% - var(--mobile-bay)) / 2));
-  }
-  .door-rail::-webkit-scrollbar {
-    display: none;
-  }
-  .door-link {
-    width: var(--mobile-bay);
-    flex: none;
-    scroll-snap-align: center;
-  }
-  .door-rail::after {
-    content: '';
-    flex: 0 0 1px;
-    margin-left: calc(-1 * clamp(15px, 3.7vw, 25px));
-  }
-  .door-bay {
-    padding-top: 44px;
-  }
-  .door-frame {
-    width: 82%;
-  }
-  .door-caption {
-    font-size: 13px;
-  }
-  .picture-light {
-    top: 17px;
-  }
-  .rail-controls {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  .rail-controls button {
-    width: 29px;
-    height: 29px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-  }
-  .rail-controls span {
-    font:
-      9px ui-monospace,
-      monospace;
-    color: var(--muted);
   }
   .work-index li a {
     grid-template-columns: 17px 1fr 15px;
@@ -460,6 +402,94 @@
   }
   .project-top h2 {
     font-size: 37px;
+  }
+}
+@media (max-width: 740px), (hover: none) and (pointer: coarse) {
+  .gallery-exhibit {
+    --caption-height: 50px;
+    margin-top: 23px;
+    --mobile-bay: clamp(148px, 48vw, 200px);
+  }
+  .door-rail {
+    display: flex;
+    align-items: end;
+    gap: clamp(15px, 3.7vw, 25px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 0 max(12px, calc((100% - var(--mobile-bay)) / 2));
+  }
+  .door-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .door-link {
+    width: var(--mobile-bay);
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .door-rail::after {
+    content: '';
+    flex: 0 0 1px;
+    margin-left: calc(-1 * clamp(15px, 3.7vw, 25px));
+  }
+  .door-bay {
+    padding-top: 44px;
+  }
+  .door-frame {
+    width: 82%;
+  }
+  .door-caption {
+    font-size: 13px;
+  }
+  .picture-light {
+    top: 17px;
+  }
+  .rail-controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .rail-controls button {
+    width: 29px;
+    height: 29px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .rail-controls span {
+    font:
+      9px ui-monospace,
+      monospace;
+    color: var(--muted);
+  }
+  .room-preview-layer {
+    position: static;
+    display: block;
+    visibility: visible;
+    padding: 0;
+    color: var(--ink);
+  }
+  .room-preview {
+    min-height: 9.75rem;
+    margin: 16px 2px 0;
+    padding: 4px 0 0 13px;
+    border-left-color: var(--line);
+  }
+  .room-preview h3 {
+    display: none;
+  }
+  .room-remark {
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .room-preview ul {
+    margin-top: 9px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .gallery-exhibit:not([data-previewing]) .door-link:not([data-centered]) {
+    opacity: 0.17;
   }
 }
 @media (prefers-reduced-motion: reduce) {

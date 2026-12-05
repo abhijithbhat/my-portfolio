@@ -341,54 +341,70 @@ p {
 .menu-toggle {
   display: none;
 }
-.cord {
+.cord-rig {
   position: absolute;
   right: -11px;
   top: 0;
   width: 38px;
-  height: 147px;
-  touch-action: none;
-  cursor: grab;
+  height: clamp(138px, 22vh, 218px);
   z-index: 2;
-  -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
-.cord:active {
-  cursor: grabbing;
-}
-.cord-assembly {
+.cord-thread {
   position: absolute;
-  inset: -60px 0 0;
+  left: 50%;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.cord-grip {
+  pointer-events: stroke;
+  cursor: grab;
+  touch-action: none;
+}
+.cord {
+  position: absolute;
+  left: calc(50% - 22px);
+  top: calc(100% - 8px);
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   flex-direction: column;
-  pointer-events: none;
-  transition: transform 0.48s cubic-bezier(0.2, 1.8, 0.5, 1);
+  padding-top: 8px;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  transform-origin: 50% 8px;
+  -webkit-tap-highlight-color: transparent;
 }
-.cord.pulled .cord-assembly {
-  transition: none;
+.cord-rig[data-held] .cord {
+  cursor: grabbing;
 }
-.cord-line {
-  height: calc(100% - 30px);
-  width: 3px;
-  background: repeating-linear-gradient(45deg, #685b43 0 1px, #bfb392 1px 3px, #e3d4b3 3px 4px);
-  box-shadow: 2px 1px 3px #0005;
-}
-.cord-cap {
-  height: 6px;
-  width: 7px;
+.cord .cord-cap {
+  flex: none;
+  height: 7px;
+  width: 8px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #7e643b, #eccd86, #7b6034);
+  background: linear-gradient(90deg, #7e643b, #eccd86 42%, #a3854e 75%, #705630);
+  box-shadow: inset 0 -2px 0 #6b4f2c88;
 }
-.cord-knob {
-  height: 23px;
-  width: 13px;
+.cord .cord-knob {
+  flex: none;
+  height: 25px;
+  width: 15px;
   margin-top: -1px;
-  border-radius: 40% 40% 48% 48%;
+  border-radius: 40% 40% 48% 48% / 67% 67% 33% 33%;
   background:
     repeating-linear-gradient(88deg, #ffffff0c 0 1px, transparent 1px 4px),
-    linear-gradient(90deg, #533c26, #a27b53 36%, #6e4d30 72%, #483525);
+    linear-gradient(90deg, #533c26, #ad8359 36%, #6e4d30 72%, #483525);
   box-shadow: 3px 4px 5px #0005;
 }
+
 .hero {
   position: relative;
   isolation: isolate;

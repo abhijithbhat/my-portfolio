@@ -11,14 +11,36 @@ import {
   Smartphone,
   Trophy,
 } from 'lucide-react'
-import { rooms, projects, projectHref } from './data/portfolio'
+import { certificates, rooms, projects, projectHref, type RoomId } from './data/portfolio'
 import { doorScrollLeft, reducedMotion } from './route'
 
 const symbols = [Orbit, GitPullRequest, Smartphone, Trophy, Layers3]
+const contents: Record<RoomId, string[]> = {
+  'ai-systems': projects.filter((p) => p.room === 'ai-systems').map((p) => p.name),
+  'developer-tools': ['CoinFlip', 'Replaying flaky tests', 'Verifying proposed fixes'],
+  apps: ['BuildCrew', 'Contribution logs and evidence', 'Teammate confirmations'],
+  hackathons: [
+    'PromptWars · Top 50 in Challenge 4',
+    'Hackatopia · Top 8 team',
+    certificates.length + ' event certificates',
+  ],
+  'coding-practice': [
+    'LeetCode solves by difficulty',
+    '16 weeks of submission activity',
+    'Active days and badges',
+  ],
+}
+
 export function Gallery() {
   const [index, setIndex] = useState(0)
+  const [hovered, setHovered] = useState<number | null>(null)
+  const [focused, setFocused] = useState<number | null>(null)
   const [list, setList] = useState(false)
   const rail = useRef<HTMLDivElement>(null)
+  const selected = hovered ?? focused
+  const previewIndex = selected ?? index
+  const preview = rooms[previewIndex]
+  const detailsColumn = previewIndex < 2 ? previewIndex + 2 : previewIndex - 1
   useEffect(() => {
     const el = rail.current
     if (!el) return
@@ -33,9 +55,24 @@ export function Gallery() {
       setIndex(distances.indexOf(Math.min(...distances)))
     }
     el.addEventListener('scroll', update, { passive: true })
-    update()
-    return () => el.removeEventListener('scroll', update)
+    const resize = new ResizeObserver(update)
+    resize.observe(el)
+    return () => {
+      el.removeEventListener('scroll', update)
+      resize.disconnect()
+    }
   }, [])
+  useEffect(() => {
+    if (selected === null) return
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setHovered(null)
+        setFocused(null)
+      }
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [selected])
   const nudge = (delta: number) => {
     const i = Math.max(0, Math.min(rooms.length - 1, index + delta))
     const door = document.getElementById('door-' + rooms[i].id)
@@ -60,47 +97,94 @@ export function Gallery() {
           </div>
           <p>Open a door, or browse the project index below.</p>
         </div>
-        <div className="gallery-stage">
-          <div className="gallery-wall" aria-hidden="true" />
-          <div className="gallery-floor" aria-hidden="true" />
-          <div className="door-rail" ref={rail}>
-            {rooms.map((room, i) => {
-              const Mark = symbols[i]
-              return (
-                <a
-                  key={room.id}
-                  id={'door-' + room.id}
-                  className="door-link"
-                  href={'/rooms/' + room.id}
-                  aria-label={'Enter ' + room.name}
-                >
-                  <div className="door-bay" aria-hidden="true">
-                    <i className="picture-light" />
-                    <div
-                      className="door-frame"
-                      style={
-                        { '--paint': room.color, '--grain-position': i * 25 + '%' } as CSSProperties
+        <div
+          className="gallery-exhibit"
+          data-previewing={selected !== null || undefined}
+          onPointerLeave={() => setHovered(null)}
+        >
+          <div className="gallery-stage">
+            <div className="gallery-wall" aria-hidden="true" />
+            <div className="gallery-floor" aria-hidden="true" />
+            <div
+              className="door-rail"
+              ref={rail}
+              onPointerDown={(e) => {
+                if (e.pointerType === 'touch') {
+                  setHovered(null)
+                  setFocused(null)
+                }
+              }}
+            >
+              {rooms.map((room, i) => {
+                const Mark = symbols[i]
+                return (
+                  <a
+                    key={room.id}
+                    id={'door-' + room.id}
+                    className="door-link"
+                    href={'/rooms/' + room.id}
+                    aria-label={'Enter ' + room.name}
+                    aria-description={contents[room.id].join('. ')}
+                    data-preview-door={selected === i || undefined}
+                    data-centered={index === i || undefined}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== 'touch') setHovered(i)
+                    }}
+                    onFocus={(e) => {
+                      if (e.currentTarget.matches(':focus-visible')) {
+                        setHovered(null)
+                        setFocused(i)
                       }
-                    >
-                      <div className="door-interior">
-                        <span>
-                          <Mark size={23} strokeWidth={1.15} />
-                        </span>
-                      </div>
-                      <div className="door-leaf">
-                        <i className="door-pull" />
+                    }}
+                    onBlur={() => setFocused(null)}
+                  >
+                    <div className="door-bay" aria-hidden="true">
+                      <i className="picture-light" />
+                      <div
+                        className="door-frame"
+                        style={
+                          {
+                            '--paint': room.color,
+                            '--grain-position': i * 25 + '%',
+                          } as CSSProperties
+                        }
+                      >
+                        <div className="door-interior">
+                          <span>
+                            <Mark size={23} strokeWidth={1.15} />
+                          </span>
+                        </div>
+                        <div className="door-leaf">
+                          <i className="door-pull" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="door-caption">
-                    <span>{room.name}</span>
-                    <ArrowUpRight size={14} />
-                  </div>
-                </a>
-              )
-            })}
+                    <div className="door-caption">
+                      <span>{room.name}</span>
+                      <ArrowUpRight size={14} />
+                    </div>
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+          <div className="room-preview-layer" aria-hidden="true">
+            <div
+              key={preview.id}
+              className="room-preview"
+              style={{ gridColumn: detailsColumn + ' / span 2' }}
+            >
+              <span className="room-remark">{preview.remark}</span>
+              <h3>{preview.name}</h3>
+              <ul>
+                {contents[preview.id].map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
+
         <div className="gallery-controls">
           <button
             className="text-link index-toggle"
