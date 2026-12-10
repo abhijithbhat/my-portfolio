@@ -487,6 +487,9 @@
 .cv-heading p {
   margin-top: 18px;
 }
+.cv-portfolio-link {
+  margin-top: 8px;
+}
 .cv-actions {
   display: grid;
   justify-items: center;

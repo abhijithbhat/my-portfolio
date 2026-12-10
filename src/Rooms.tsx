@@ -350,6 +350,9 @@ export function CvPage() {
             Abhijith <em>M Bhat.</em>
           </h1>
           <p>AI &amp; ML engineering student · Mangaluru, India</p>
+          <a className="text-link cv-portfolio-link" href="https://abhijith.runs-on.dev/">
+            abhijith.runs-on.dev <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </div>
         <div className="cv-actions">
           <a href={cvFile} className="btn primary" target="_blank" rel="noreferrer">
