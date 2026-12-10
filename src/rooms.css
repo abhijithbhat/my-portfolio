@@ -512,6 +512,23 @@
   display: block;
   margin-top: 8px;
 }
+.cv-certifications {
+  margin-top: 20px;
+}
+.cv-certifications h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.cv-certifications ul {
+  padding-inline-start: 1.15em;
+}
+.cv-certifications li + li {
+  margin-top: 7px;
+}
+.cv-certifications small {
+  display: block;
+  color: var(--muted);
+}
 .cv-builds,
 .cv-contact {
   display: grid;

@@ -375,7 +375,16 @@ export function CvPage() {
               University
             </p>
             <strong>8.7 / 10 CGPA</strong>
-            <p>IBM AI Fundamentals certification</p>
+            <div className="cv-certifications">
+              <h3>Certifications</h3>
+              <ul>
+                <li>
+                  Agentic AI Certified Foundations Associate
+                  <small>Oracle University · <time dateTime="2026-12">December 2026</time></small>
+                </li>
+                <li>IBM AI Fundamentals</li>
+              </ul>
+            </div>
           </section>
           <section>
             <h2>Tools I build with</h2>
