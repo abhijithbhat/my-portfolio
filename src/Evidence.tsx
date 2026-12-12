@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { NewTabLink } from './NewTabLink'
 
 const cases = [
   {
@@ -37,14 +38,12 @@ export function Evidence({ repo }: { repo: string }) {
         <div aria-live="polite">
           <h3>{item.question}</h3>
           <p>{item.explanation}</p>
-          <a
+          <NewTabLink
             className="text-link"
             href={repo + '/blob/main/eval/' + item.file}
-            target="_blank"
-            rel="noreferrer"
           >
             Read the recorded run <ArrowUpRight size={14} />
-          </a>
+          </NewTabLink>
         </div>
       </div>
     </details>

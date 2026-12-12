@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { isPracticeStats, type PracticeStats } from '../shared/leetcode'
 import snapshot from './data/practice.json'
 import { leetCode } from './data/portfolio'
+import { NewTabLink } from './NewTabLink'
 
 const key = 'amb-leetcode-v1'
 function previousStats(): PracticeStats {
@@ -114,9 +115,9 @@ export function Practice({ compact = false }: { compact?: boolean }) {
           <i className="signal" />
           LeetCode · abhijith29
         </span>
-        <a className="text-link" href={leetCode}>
+        <NewTabLink className="text-link" href={leetCode}>
           View profile <ArrowUpRight size={15} />
-        </a>
+        </NewTabLink>
       </div>
       <div className="stats-main">
         <div className="solved">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import { milestones, email, github, linkedIn, leetCode } from './data/portfolio'
 import { reducedMotion } from './route'
+import { NewTabLink } from './NewTabLink'
 
 export function Story() {
   const section = useRef<HTMLElement>(null)
@@ -159,13 +160,15 @@ export function Contact() {
               ['GitHub', github],
               ['LinkedIn', linkedIn],
               ['LeetCode', leetCode],
-              ['View CV', '/cv'],
             ].map(([name, href]) => (
-              <a key={name} href={href}>
+              <NewTabLink key={name} href={href}>
                 {name}
                 <ArrowUpRight size={13} />
-              </a>
+              </NewTabLink>
             ))}
+            <a href="/cv">
+              View CV <ArrowUpRight size={13} />
+            </a>
           </div>
           <a href="/#top" aria-label="Back to home">
             Back to top <ArrowUp size={14} />

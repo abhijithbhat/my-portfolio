@@ -27,6 +27,7 @@ import {
   type Room,
 } from './data/portfolio'
 import { Evidence } from './Evidence'
+import { NewTabLink } from './NewTabLink'
 import { Practice } from './Practice'
 
 function ProjectArticle({ project: p }: { project: Project }) {
@@ -76,24 +77,24 @@ function ProjectArticle({ project: p }: { project: Project }) {
             <p aria-live="polite">{[p.role, p.decision, p.result][note]}</p>
           </div>
           <div className="project-links">
-            <a className="text-link" href={p.repo} target="_blank" rel="noreferrer">
+            <NewTabLink className="text-link" href={p.repo}>
               <Code2 size={15} /> Source code <ArrowUpRight size={14} />
-            </a>
+            </NewTabLink>
             {p.demo && (
-              <a className="text-link" href={p.demo} target="_blank" rel="noreferrer">
+              <NewTabLink className="text-link" href={p.demo}>
                 <span>
                   Live site <small>{new URL(p.demo).hostname}</small>
                 </span>
                 <ArrowUpRight size={14} />
-              </a>
+              </NewTabLink>
             )}
             {p.eventWebsite && (
-              <a className="text-link" href={p.eventWebsite} target="_blank" rel="noreferrer">
+              <NewTabLink className="text-link" href={p.eventWebsite}>
                 <span>
                   Competition website <small>{new URL(p.eventWebsite).hostname}</small>
                 </span>
                 <ArrowUpRight size={14} />
-              </a>
+              </NewTabLink>
             )}
           </div>
         </div>
@@ -200,14 +201,12 @@ function Certificates() {
             <h3 id="cert-title">{cert.title}</h3>
             <p>{cert.detail}</p>
             <div className="dialog-actions">
-              <a
+              <NewTabLink
                 className="text-link"
                 href={'/certificates/' + cert.id + '.' + cert.extension}
-                target="_blank"
-                rel="noreferrer"
               >
                 Open original <ExternalLink size={15} />
-              </a>
+              </NewTabLink>
               <div>
                 <button aria-label="Previous certificate" onClick={() => change(-1)}>
                   <ArrowLeft size={17} />
@@ -247,9 +246,9 @@ function Apps() {
           <li>Supabase</li>
         </ul>
         {buildCrewListing && (
-          <a className="btn primary" href={buildCrewListing}>
+          <NewTabLink className="btn primary" href={buildCrewListing}>
             Get it on Google Play <ArrowUpRight size={16} />
-          </a>
+          </NewTabLink>
         )}
       </div>
       <div className="app-display">
@@ -350,14 +349,14 @@ export function CvPage() {
             Abhijith <em>M Bhat.</em>
           </h1>
           <p>AI &amp; ML engineering student · Mangaluru, India</p>
-          <a className="text-link cv-portfolio-link" href="https://abhijith.runs-on.dev/">
+          <NewTabLink className="text-link cv-portfolio-link" href="https://abhijith.runs-on.dev/">
             abhijith.runs-on.dev <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+          </NewTabLink>
         </div>
         <div className="cv-actions">
-          <a href={cvFile} className="btn primary" target="_blank" rel="noreferrer">
+          <NewTabLink href={cvFile} className="btn primary">
             <FileText size={16} /> Open CV PDF <ArrowUpRight size={15} />
-          </a>
+          </NewTabLink>
           <a className="text-link" href={cvFile} download>
             <Download size={15} /> Download CV
           </a>
@@ -413,10 +412,10 @@ export function CvPage() {
               {email}
               <ArrowUpRight size={15} />
             </a>
-            <a href={github}>
+            <NewTabLink href={github}>
               GitHub
               <ArrowUpRight size={15} />
-            </a>
+            </NewTabLink>
           </div>
         </aside>
       </div>
