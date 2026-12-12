@@ -9,18 +9,30 @@ import { Gallery } from './Gallery'
 import { Opening } from './Opening'
 import { RoomPage, CvPage } from './Rooms'
 import { roomById } from './data/portfolio'
-import { readPage, reducedMotion, showAnchor, type Page } from './route'
+import {
+  captureVisit,
+  centerDoor,
+  readPage,
+  reducedMotion,
+  restoreVisit,
+  showAnchor,
+  type Page,
+  type Visit,
+} from './route'
 
 const galleryPage: Page = { kind: 'home', anchor: 'rooms' }
 
 function App() {
   const [page, setPage] = useState(() => readPage(new URL(location.href)))
-  const [intro, setIntro] = useState(() => !reducedMotion())
+  const [intro, setIntro] = useState(() => page.kind === 'home' && !page.anchor && !reducedMotion())
+  const [indexOpen, setIndexOpen] = useState(false)
+  const visits = useRef(new Map<number, Visit>())
+  const entry = useRef<number>(history.state?.portfolioEntry ?? 0)
   const display = useRef(page)
   const layer = useRef<HTMLDivElement>(null)
   const trip = useRef<AbortController | null>(null)
   const finishIntro = useCallback(() => setIntro(false), [])
-  const navigate = useCallback((next: Page) => {
+  const navigate = useCallback((next: Page, saved?: Visit) => {
     const current = display.current
     const interrupted = trip.current !== null
     trip.current?.abort()
@@ -32,11 +44,21 @@ function App() {
     setIntro(false)
     const paint = (target: Page) => {
       display.current = target
-      flushSync(() => setPage(target))
+      flushSync(() => {
+        setPage(target)
+        if (saved || target.kind !== 'home') setIndexOpen(saved?.indexOpen ?? false)
+      })
     }
-    const arrive = () => {
+    if (saved) {
       paint(next)
-      showAnchor(next.anchor)
+      restoreVisit(saved)
+      return
+    }
+    const arrive = (smooth = false) => {
+      paint(next)
+      showAnchor(next.anchor, smooth)
+      if (next.kind === 'home' && next.anchor === 'rooms' && current.kind === 'room')
+        centerDoor('door-' + current.room)
       const target =
         document.getElementById(next.anchor) ?? document.querySelector<HTMLElement>('main')
       if (target) {
@@ -49,10 +71,7 @@ function App() {
       next.kind === 'room' && (current.kind !== 'room' || current.room !== next.room || interrupted)
     const backToWall = next.kind === 'home' && next.anchor === 'rooms' && current.kind === 'room'
     if (reducedMotion() || document.hidden || (!roomChange && !backToWall)) {
-      if (next.kind === 'home' && current.kind === 'home' && !interrupted) {
-        paint(next)
-        showAnchor(next.anchor, true)
-      } else arrive()
+      arrive(next.kind === 'home' && current.kind === 'home' && !interrupted)
       return
     }
     const controller = new AbortController()
@@ -80,15 +99,31 @@ function App() {
       })
   }, [])
   useEffect(() => {
-    const onPop = () => navigate(readPage(new URL(location.href)))
+    const onPop = (event: PopStateEvent) => {
+      if (!trip.current) visits.current.set(entry.current, captureVisit())
+      entry.current = event.state?.portfolioEntry ?? 0
+      navigate(readPage(new URL(location.href)), visits.current.get(entry.current))
+    }
     const finishHiddenTrip = () => {
-      if (document.hidden && trip.current) onPop()
+      if (document.hidden && trip.current) navigate(readPage(new URL(location.href)))
     }
     history.scrollRestoration = 'manual'
     window.addEventListener('popstate', onPop)
     document.addEventListener('visibilitychange', finishHiddenTrip)
-    const initial = requestAnimationFrame(() => showAnchor(readPage(new URL(location.href)).anchor))
+    const initialPage = display.current
+    let active = true
+    const initial = requestAnimationFrame(() => {
+      if (initialPage !== display.current || trip.current) return
+      showAnchor(initialPage.anchor)
+      const y = window.scrollY
+      if (!initialPage.anchor) return
+      void document.fonts.ready.then(() => {
+        if (active && initialPage === display.current && !trip.current && window.scrollY === y)
+          showAnchor(initialPage.anchor)
+      })
+    })
     return () => {
+      active = false
       cancelAnimationFrame(initial)
       trip.current?.abort()
       window.removeEventListener('popstate', onPop)
@@ -118,20 +153,18 @@ function App() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
       return
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]')
-    if (
-      !a ||
-      a.target === '_blank' ||
-      a.hasAttribute('download') ||
-      a.getAttribute('href')?.startsWith('#')
-    )
-      return
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return
     const url = new URL(a.href, location.href)
     if (url.origin !== location.origin) return
     const next = readPage(url)
     if (next.kind === 'missing') return
     e.preventDefault()
-    if (url.href !== location.href)
-      history.pushState(null, '', url.pathname + url.search + url.hash)
+    if (url.href !== location.href) {
+      if (!trip.current) visits.current.set(entry.current, captureVisit(a))
+      entry.current += 1
+      visits.current.delete(entry.current)
+      history.pushState({ portfolioEntry: entry.current }, '', url)
+    }
     void navigate(next)
   }
   return (
@@ -146,7 +179,7 @@ function App() {
           <main id="main-content">
             <div id="top" />
             <Hero />
-            <Gallery />
+            <Gallery indexOpen={indexOpen} onIndexChange={setIndexOpen} />
             <Story />
           </main>
         ) : page.kind === 'room' ? (

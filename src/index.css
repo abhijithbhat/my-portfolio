@@ -23,6 +23,7 @@
   --muted: #a4ada0;
   --line: #3c433c;
   --accent: #cee1aa;
+  --brass: #d8b97e;
   --faint: #242b25;
   --header-bg: rgba(23, 27, 25, 0.94);
   --page-pad: clamp(22px, 5.5vw, 94px);
@@ -42,6 +43,7 @@
   --muted: #606a5c;
   --line: #c5c4b6;
   --accent: #476039;
+  --brass: #8b6536;
   --faint: #e9e7da;
   --header-bg: rgba(243, 238, 228, 0.94);
 }
@@ -100,6 +102,9 @@ button:focus-visible {
 }
 main:focus {
   outline: none;
+}
+main {
+  scroll-margin-top: var(--header-height);
 }
 ::selection {
   background: #bdce99;
@@ -253,7 +258,17 @@ p {
   color: var(--accent);
 }
 .text-link:hover svg:last-child {
+  transform: translateX(2px);
+}
+.text-link.back:hover svg {
+  transform: translateX(-2px);
+}
+.text-link[target='_blank']:hover svg:last-child {
   transform: translate(1px, -1px);
+}
+.text-link[download]:hover svg,
+.text-link[href^='#']:hover svg {
+  transform: translateY(2px);
 }
 .text-link svg {
   transition: transform 0.2s;
@@ -343,7 +358,7 @@ p {
 }
 .cord-rig {
   position: absolute;
-  right: -11px;
+  right: max(-47px, 5px - var(--page-pad));
   top: 0;
   width: 38px;
   height: clamp(138px, 22vh, 218px);

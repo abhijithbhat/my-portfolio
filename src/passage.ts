@@ -96,6 +96,7 @@ async function enter(
   signal: AbortSignal,
 ) {
   const source = door.querySelector<HTMLElement>('.door-frame')!
+  shade.style.setProperty('--passage-color', source.style.getPropertyValue('--paint'))
   const rect = source.getBoundingClientRect()
   const resting = getComputedStyle(source.querySelector('.door-leaf')!).transform
   const flight = document.createElement('div')
@@ -184,6 +185,7 @@ export async function travelGallery({
   signal,
 }: GalleryTrip) {
   const shade = layer.querySelector<HTMLElement>('.portal-veil')!
+  shade.style.removeProperty('--passage-color')
   // A visible door can swing on the click frame, wherever the visitor stopped scrolling.
   if (!homeVisible || !isDoorInView(doorElement(to))) {
     await fade(shade, 1, 95, signal)

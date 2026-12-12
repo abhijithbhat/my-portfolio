@@ -78,6 +78,7 @@ export function Header({ page }: { page: Page }) {
   const [menu, setMenu] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const menuToggle = useRef<HTMLButtonElement>(null)
+  const navigation = useRef<HTMLElement>(null)
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 15000)
     return () => clearInterval(id)
@@ -89,6 +90,14 @@ export function Header({ page }: { page: Page }) {
   }, [])
   useEffect(() => {
     if (!menu) return
+    navigation.current?.querySelector('a')?.focus({ preventScroll: true })
+    const closeOutside = (event: Event) => {
+      const target = event.target as Node
+      if (!navigation.current?.contains(target) && !menuToggle.current?.contains(target))
+        setMenu(false)
+    }
+    const desktop = matchMedia('(min-width: 951px)')
+    const close = () => setMenu(false)
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenu(false)
@@ -96,7 +105,15 @@ export function Header({ page }: { page: Page }) {
       }
     }
     document.addEventListener('keydown', escape)
-    return () => document.removeEventListener('keydown', escape)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    desktop.addEventListener('change', close)
+    return () => {
+      document.removeEventListener('keydown', escape)
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      desktop.removeEventListener('change', close)
+    }
   }, [menu])
   return (
     <header className="masthead">
@@ -110,6 +127,7 @@ export function Header({ page }: { page: Page }) {
           ab<span>.</span>
         </a>
         <nav
+          ref={navigation}
           id="site-nav"
           className={menu ? 'nav is-visible' : 'nav'}
           aria-label="Main navigation"

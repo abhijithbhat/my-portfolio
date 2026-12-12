@@ -13,6 +13,8 @@ import {
   Fingerprint,
   FolderGit2,
   Code2,
+  Mail,
+  Maximize2,
   MoveUpRight,
   X,
 } from 'lucide-react'
@@ -21,6 +23,7 @@ import {
   cvFile,
   email,
   github,
+  projectHref,
   projects,
   rooms,
   type Project,
@@ -29,35 +32,36 @@ import {
 import { Evidence } from './Evidence'
 import { NewTabLink } from './NewTabLink'
 import { Practice } from './Practice'
+import { ProjectImage } from './ProjectImage'
+import { MatchingExample } from './MatchingExample'
+import { RoomInlay } from './RoomInlay'
 
-function ProjectArticle({ project: p }: { project: Project }) {
-  const [note, setNote] = useState<0 | 1 | 2>(0)
-  const tabs = ['My role', 'Design choice', 'Result']
+type ArticleProps = { project: Project; position: number; total: number }
+
+function ProjectArticle({ project: p, position, total }: ArticleProps) {
+  const [note, setNote] = useState(0)
+  const tabs = ['My role', 'Design choice']
   return (
     <article id={p.id} className="project-article">
       <div className="project-top">
-        <div>
-          <span className="eyebrow">
-            <i className="rule" />
-            {p.category}
-          </span>
-          <h2>{p.name}</h2>
-        </div>
-        <span
-          className="project-number"
-          aria-label={'Project ' + (projects.indexOf(p) + 1) + ' of 5'}
-        >
-          0{projects.indexOf(p) + 1}
-          <small> / 05</small>
+        <span className="eyebrow">
+          <i className="rule" />
+          {p.category}
         </span>
+        <span className="project-number">
+          <span className="sr-only">
+            Project {position} of {total}
+          </span>
+          <span aria-hidden="true">
+            {String(position).padStart(2, '0')}
+            <small> / {String(total).padStart(2, '0')}</small>
+          </span>
+        </span>
+        <h2>{p.name}</h2>
+        <p className="project-result">{p.result}</p>
       </div>
       <div className="project-layout">
-        <figure className="product-shot">
-          <div>
-            <img src={p.image} alt={p.imageAlt} loading="lazy" />
-          </div>
-          <figcaption>{p.figure}</figcaption>
-        </figure>
+        <ProjectImage project={p} />
         <div className="project-info">
           <h3>{p.headline}</h3>
           <p>{p.problem}</p>
@@ -69,14 +73,19 @@ function ProjectArticle({ project: p }: { project: Project }) {
           <div className="notes">
             <div role="group" aria-label={p.name + ' build notes'}>
               {tabs.map((t, i) => (
-                <button key={t} aria-pressed={note === i} onClick={() => setNote(i as 0 | 1 | 2)}>
+                <button key={t} aria-pressed={note === i} onClick={() => setNote(i)}>
                   {t}
                 </button>
               ))}
             </div>
-            <p aria-live="polite">{[p.role, p.decision, p.result][note]}</p>
+            <p aria-live="polite">{note === 0 ? p.role : p.decision}</p>
           </div>
           <div className="project-links">
+            {p.id === 'amazon-ml' && (
+              <a className="text-link" href="#matching-example">
+                Try the example <ArrowDown size={15} />
+              </a>
+            )}
             <NewTabLink className="text-link" href={p.repo}>
               <Code2 size={15} /> Source code <ArrowUpRight size={14} />
             </NewTabLink>
@@ -100,6 +109,7 @@ function ProjectArticle({ project: p }: { project: Project }) {
         </div>
       </div>
       {p.id === 'regbrain' && <Evidence repo={p.repo} />}
+      {p.id === 'amazon-ml' && <MatchingExample repo={p.repo} />}
     </article>
   )
 }
@@ -149,7 +159,7 @@ function Certificates() {
             <span className="cert-meta micro">{c.date}</span>
             <strong>{c.title}</strong>
             <span>{c.result}</span>
-            <ArrowUpRight size={16} />
+            <Maximize2 size={15} aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -293,6 +303,7 @@ export function RoomPage({ room }: { room: Room }) {
       style={{ '--room-color': room.color } as CSSProperties}
     >
       <div className="room-head">
+        <RoomInlay material={room.material} />
         <div className="wrap">
           <a className="text-link back" href="/#rooms">
             <ArrowLeft size={15} /> Back to the rooms
@@ -313,7 +324,7 @@ export function RoomPage({ room }: { room: Room }) {
           {roomProjects.length > 1 && (
             <div className="contents-nav" aria-label="Projects in this room">
               {roomProjects.map((p) => (
-                <a href={'/rooms/' + room.id + '#' + p.id} key={p.id}>
+                <a href={projectHref(p)} key={p.id}>
                   {p.name}
                   <ArrowDown size={13} />
                 </a>
@@ -323,8 +334,8 @@ export function RoomPage({ room }: { room: Room }) {
         </div>
       </div>
       <div className="room-body wrap">
-        {roomProjects.map((p) => (
-          <ProjectArticle key={p.id} project={p} />
+        {roomProjects.map((p, i) => (
+          <ProjectArticle key={p.id} project={p} position={i + 1} total={roomProjects.length} />
         ))}
         {room.id === 'apps' && <Apps />}
         {room.id === 'hackathons' && <Certificates />}
@@ -349,9 +360,17 @@ export function CvPage() {
             Abhijith <em>M Bhat.</em>
           </h1>
           <p>AI &amp; ML engineering student · Mangaluru, India</p>
-          <NewTabLink className="text-link cv-portfolio-link" href="https://abhijith.runs-on.dev/">
-            abhijith.runs-on.dev <ArrowUpRight size={14} aria-hidden="true" />
-          </NewTabLink>
+          <div className="cv-contact">
+            <NewTabLink className="text-link" href="https://abhijith.runs-on.dev/">
+              abhijith.runs-on.dev <ArrowUpRight size={14} aria-hidden="true" />
+            </NewTabLink>
+            <NewTabLink className="text-link" href={github}>
+              GitHub <ArrowUpRight size={14} aria-hidden="true" />
+            </NewTabLink>
+            <a className="text-link" href={'mailto:' + email}>
+              <Mail size={15} aria-hidden="true" /> {email}
+            </a>
+          </div>
         </div>
         <div className="cv-actions">
           <NewTabLink href={cvFile} className="btn primary">
@@ -379,7 +398,9 @@ export function CvPage() {
               <ul>
                 <li>
                   Agentic AI Certified Foundations Associate
-                  <small>Oracle University · <time dateTime="2026-12">December 2026</time></small>
+                  <small>
+                    Oracle University · <time dateTime="2026-12">December 2026</time>
+                  </small>
                 </li>
                 <li>IBM AI Fundamentals</li>
               </ul>
@@ -393,30 +414,20 @@ export function CvPage() {
               ))}
             </ul>
           </section>
+        </div>
+        <aside className="cv-facts">
+          <Practice compact />
           <section>
             <h2>Selected builds</h2>
             <div className="cv-builds">
               {projects.map((p) => (
-                <a href={'/rooms/' + p.room + '#' + p.id} key={p.id}>
+                <a href={projectHref(p)} key={p.id}>
                   {p.name}
-                  <ArrowUpRight size={14} />
+                  <ArrowRight size={15} />
                 </a>
               ))}
             </div>
           </section>
-        </div>
-        <aside>
-          <Practice compact />
-          <div className="cv-contact">
-            <a href={'mailto:' + email}>
-              {email}
-              <ArrowUpRight size={15} />
-            </a>
-            <NewTabLink href={github}>
-              GitHub
-              <ArrowUpRight size={15} />
-            </NewTabLink>
-          </div>
         </aside>
       </div>
     </main>

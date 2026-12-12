@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   ChevronDown,
   GitPullRequest,
   Layers3,
@@ -31,11 +30,15 @@ const contents: Record<RoomId, string[]> = {
   ],
 }
 
-export function Gallery() {
+type GalleryProps = {
+  indexOpen: boolean
+  onIndexChange: (open: boolean) => void
+}
+
+export function Gallery({ indexOpen, onIndexChange }: GalleryProps) {
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState<number | null>(null)
   const [focused, setFocused] = useState<number | null>(null)
-  const [list, setList] = useState(false)
   const rail = useRef<HTMLDivElement>(null)
   const selected = hovered ?? focused
   const previewIndex = selected ?? index
@@ -127,8 +130,14 @@ export function Gallery() {
                     aria-description={contents[room.id].join('. ')}
                     data-preview-door={selected === i || undefined}
                     data-centered={index === i || undefined}
-                    onPointerEnter={(e) => {
-                      if (e.pointerType !== 'touch') setHovered(i)
+                    onPointerMove={(e) => {
+                      // Scrolling to the gallery can put a door under a stationary cursor.
+                      if (
+                        e.pointerType !== 'touch' &&
+                        hovered !== i &&
+                        (e.movementX || e.movementY)
+                      )
+                        setHovered(i)
                     }}
                     onFocus={(e) => {
                       if (e.currentTarget.matches(':focus-visible')) {
@@ -161,11 +170,27 @@ export function Gallery() {
                     </div>
                     <div className="door-caption">
                       <span>{room.name}</span>
-                      <ArrowUpRight size={14} />
+                      <ArrowRight size={14} />
                     </div>
                   </a>
                 )
               })}
+            </div>
+            <div className="rail-controls">
+              <button aria-label="Previous door" onClick={() => nudge(-1)} disabled={index === 0}>
+                <ArrowLeft size={18} />
+              </button>
+              <span role="status">
+                <span className="sr-only">{rooms[index].name}, room </span>
+                {index + 1} / {rooms.length}
+              </span>
+              <button
+                aria-label="Next door"
+                onClick={() => nudge(1)}
+                disabled={index === rooms.length - 1}
+              >
+                <ArrowRight size={18} />
+              </button>
             </div>
           </div>
           <div className="room-preview-layer" aria-hidden="true">
@@ -188,27 +213,14 @@ export function Gallery() {
         <div className="gallery-controls">
           <button
             className="text-link index-toggle"
-            aria-expanded={list}
+            aria-expanded={indexOpen}
             aria-controls="work-index"
-            onClick={() => setList(!list)}
+            onClick={() => onIndexChange(!indexOpen)}
           >
-            Project index <ChevronDown className={list ? 'rotated' : ''} size={16} />
+            Project index <ChevronDown className={indexOpen ? 'rotated' : ''} size={16} />
           </button>
-          <div className="rail-controls">
-            <button aria-label="Previous door" onClick={() => nudge(-1)} disabled={index === 0}>
-              <ArrowLeft size={17} />
-            </button>
-            <span>0{index + 1} / 05</span>
-            <button
-              aria-label="Next door"
-              onClick={() => nudge(1)}
-              disabled={index === rooms.length - 1}
-            >
-              <ArrowRight size={17} />
-            </button>
-          </div>
         </div>
-        {list && (
+        {indexOpen && (
           <ol id="work-index" className="work-index">
             {projects.map((p, i) => (
               <li key={p.id}>
@@ -216,7 +228,7 @@ export function Gallery() {
                   <span className="micro">0{i + 1}</span>
                   <strong>{p.name}</strong>
                   <span>{p.category}</span>
-                  <ArrowUpRight size={16} />
+                  <ArrowRight size={16} />
                 </a>
               </li>
             ))}

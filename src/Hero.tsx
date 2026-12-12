@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowDownRight, ArrowUpRight, FileText } from 'lucide-react'
+import { ArrowDown, ArrowDownRight, ArrowRight, FileText } from 'lucide-react'
 import { reducedMotion } from './route'
 
 const roles = ['AIML student', 'AI product builder', 'Python developer', 'Flutter developer']
@@ -88,7 +88,7 @@ export function Hero() {
               Explore Projects <ArrowDownRight size={17} />
             </a>
             <a className="btn ghost" href="/cv">
-              <FileText size={15} /> View CV <ArrowUpRight size={14} />
+              <FileText size={15} /> View CV <ArrowRight size={14} />
             </a>
           </div>
         </div>

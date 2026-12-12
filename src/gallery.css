@@ -330,15 +330,12 @@
   width: 13px;
   transition: transform 0.25s;
 }
-.door-link:focus-visible .door-leaf {
-  transform: rotateY(-11deg);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .door-link:hover .door-leaf {
+@media (prefers-reduced-motion: no-preference) {
+  .door-link[data-preview-door] .door-leaf {
     transform: rotateY(-13deg);
   }
-  .door-link:hover .door-caption svg {
-    transform: translate(2px, -2px);
+  .door-link[data-preview-door] .door-caption svg {
+    transform: translateX(3px);
   }
 }
 /* The room label occupies two of the neighbouring bays, leaving the active door in place. */
@@ -436,7 +433,7 @@ html[data-passing] .door-rail {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: var(--base);
+  background: color-mix(in srgb, var(--passage-color, var(--base)) 22%, var(--base));
 }
 .portal-flight {
   position: absolute;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import { milestones, email, github, linkedIn, leetCode } from './data/portfolio'
 import { reducedMotion } from './route'
 import { NewTabLink } from './NewTabLink'
@@ -102,7 +102,7 @@ export function Story() {
               <h3>{m.title}</h3>
               <p>{m.text}</p>
               <a href={m.href} className="text-link">
-                Explore <ArrowUpRight size={14} />
+                Explore <ArrowRight size={14} />
               </a>
             </li>
           ))}
@@ -167,7 +167,7 @@ export function Contact() {
               </NewTabLink>
             ))}
             <a href="/cv">
-              View CV <ArrowUpRight size={13} />
+              View CV <ArrowRight size={13} />
             </a>
           </div>
           <a href="/#top" aria-label="Back to home">

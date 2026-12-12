@@ -82,8 +82,7 @@ export const projects: Project[] = [
     role: 'I built the retrieval pipeline and the two verification checks, then compared the results against a simpler baseline.',
     decision:
       'Keyword and number checks catch mismatches that sound plausible. A second model checks whether the retrieved passage actually supports the claim.',
-    result:
-      'In the repository’s 38-question evaluation, the system answered 29 questions and abstained on nine.',
+    result: 'In a 38-question evaluation, RegBrain answered 29 questions and withheld nine answers.',
     repo: github + '/RegBrain',
     demo: 'https://reg-brain.vercel.app',
     stack: ['Python', 'FastAPI', 'Qdrant', 'Next.js'],
@@ -102,8 +101,7 @@ export const projects: Project[] = [
     role: 'On the Nebius × NVIDIA hackathon team, I led the sandbox architecture and brought the investigation pipeline together.',
     decision:
       'Run the original and repaired tests under comparable conditions. Repeated trials give a stronger signal than one green check.',
-    result:
-      'The investigation produces a trace from the failing run through the proposed fix and its statistical checks.',
+    result: 'Developers can trace a failed test through a proposed fix and its statistical checks.',
     repo: github + '/coinflip',
     demo: 'https://coinflip-nvidia.onrender.com/',
     stack: ['Python', 'FastAPI', 'NVIDIA Nemotron', 'React'],
@@ -122,8 +120,7 @@ export const projects: Project[] = [
     role: 'I worked on the entity-resolution pipeline, from fuzzy candidate matching to the classifier that makes the final link.',
     decision:
       'Narrow the search to plausible candidates first. Use a second stage to score the pairs and preserve uncertain records as separate entries.',
-    result:
-      'The competition solution processed 1.73 million reference entities and recorded a macro F0.5 score of 0.708.',
+    result: 'The pipeline processed 1.73 million reference entities with a macro F0.5 score of 0.708.',
     repo: github + '/amazon-ml-challenge-2026',
     eventWebsite: 'https://unstop.com/hackathons/crp-amazon-ml-challenge-2026-amazon-1743604',
     stack: ['Python', 'Fuzzy matching', 'Entity resolution'],
@@ -143,8 +140,7 @@ export const projects: Project[] = [
     role: 'I developed the scheduled research agent for the AWS Agents for Humans hackathon.',
     decision:
       'Keep relevance scoring explicit and place human review at the end of each digest. Review decisions become part of later runs.',
-    result:
-      'The dashboard brings shortlisted papers, supporting notes and review decisions into a single reading workflow.',
+    result: 'Readers can review shortlisted papers alongside their notes and past decisions.',
     repo: github + '/Marginalia',
     demo: 'https://marginalia-dashboard.onrender.com/',
     stack: ['AWS Strands', 'Qdrant', 'FastMCP', 'Python'],
@@ -163,8 +159,7 @@ export const projects: Project[] = [
     role: 'I built the document ingestion and retrieval flow, rule checks and citation verification in this prototype.',
     decision:
       'Keep the exact policy wording visible beside a finding, so a reader can check the interpretation themselves.',
-    result:
-      'The prototype produces a clause-by-clause audit trail that a policyholder can review when preparing an appeal.',
+    result: 'This prototype gives policyholders a clause-by-clause record for an appeal.',
     repo: github + '/clauseiq',
     demo: 'https://app.clauseiq.workers.dev/',
     stack: ['FastAPI', 'Gemini', 'PyMuPDF', 'React'],

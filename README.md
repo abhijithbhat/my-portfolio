@@ -10,6 +10,7 @@ Run `npm ci` and `npm run dev`. Run `npm run build` for the production bundle an
 
 - Replace `public/cv/Abhijith-M-Bhat.pdf` to update the downloadable CV. Edit the CV page in `src/Rooms.tsx` if education or skills change.
 - Projects, repositories, deployed websites, milestones and certificate descriptions live in `src/data/portfolio.ts`. The project order in this file determines the order of the project index.
+- The [Amazon ML walkthrough](https://abhijith.runs-on.dev/rooms/ai-systems#matching-example) uses fictional records to illustrate two matching rules. The example and its links to the Python source live in `src/MatchingExample.tsx`. It runs locally in the browser without calling a model.
 - Certificate originals and previews live in `public/certificates/`. Project screenshots and the portrait live in `public/media/`.
 - Set `VITE_BUILDCREW_PLAY_URL` to the official Google Play listing after release and redeploy. This enables the download link and updates the release label.
 - The coding room and CV read `/api/leetcode`. The endpoint queries the public `abhijith29` profile and caches a successful response for an hour. The browser retains the latest valid response and the portfolio includes a dated starting snapshot in `src/data/practice.json`.

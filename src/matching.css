@@ -1,0 +1,180 @@
+.matching-example {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-content: center;
+  column-gap: clamp(28px, 5vw, 82px);
+  margin-top: clamp(32px, 4vw, 60px);
+  padding: clamp(24px, 3.5vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      at 100% 0,
+      color-mix(in srgb, var(--room-color) 22%, transparent),
+      transparent 68%
+    ),
+    var(--surface);
+}
+.match-guide h3 {
+  font-size: clamp(36px, 3.8vw, 55px);
+  margin: 14px 0 20px;
+}
+.match-stages,
+.match-actions,
+.match-explanation strong,
+.street-choice {
+  display: flex;
+  align-items: center;
+}
+.match-stages {
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 8px;
+}
+.match-stages button {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  min-height: 44px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 150ms,
+    border-color 150ms;
+}
+.match-stages button span {
+  font:
+    11px ui-monospace,
+    monospace;
+  margin-right: 4px;
+}
+.match-stages button:hover,
+.match-stages button[aria-pressed='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--brass);
+}
+.match-explanation {
+  margin: 23px 0;
+  min-height: 115px;
+}
+.match-explanation strong {
+  gap: 8px;
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.match-explanation svg {
+  color: var(--brass);
+}
+.match-explanation p {
+  font-size: 15px;
+  margin-top: 7px;
+}
+.match-actions {
+  gap: clamp(14px, 2vw, 28px);
+  flex-wrap: wrap;
+}
+.match-records {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  display: grid;
+  background: var(--base);
+  padding: clamp(16px, 2.5vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.match-records p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.match-record {
+  display: grid;
+  gap: 5px;
+  padding: 19px 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.match-record + .match-record {
+  border-top: 1px dashed var(--line);
+}
+.match-record .micro {
+  color: var(--muted);
+}
+.match-record strong {
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.match-record mark,
+.match-record b {
+  color: var(--accent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+.match-record b {
+  font-variant-numeric: tabular-nums;
+}
+.match-record b[data-conflict] {
+  color: var(--brass);
+}
+.street-choice {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font-size: 14px;
+  gap: 6px;
+}
+.street-choice span {
+  margin-right: auto;
+}
+.street-choice button {
+  width: 51px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  flex: none;
+}
+.street-choice button[aria-pressed='true'] {
+  color: var(--base);
+  background: var(--ink);
+}
+@media (max-width: 950px) {
+  .match-stages button span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .matching-example {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: clamp(12px, 4vw, 24px);
+  }
+  .match-records {
+    grid-area: auto;
+    padding: 14px;
+  }
+  .match-guide h3 {
+    margin: 9px 0 13px;
+    font-size: clamp(30px, 8.65vw, 42px);
+  }
+  .match-record {
+    padding: 11px 0;
+    font-size: 14px;
+  }
+  .street-choice {
+    font-size: 13px;
+    padding-top: 11px;
+  }
+  .street-choice button {
+    width: 44px;
+  }
+  .match-explanation {
+    margin: 0 0 15px;
+    min-height: 0;
+  }
+  .match-explanation p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

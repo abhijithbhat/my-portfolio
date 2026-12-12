@@ -14,9 +14,6 @@
   .hero-main {
     gap: 2%;
   }
-  .cord-rig {
-    right: -22px;
-  }
   .hero h1 {
     font-size: clamp(56px, 6.8vw, 76px);
   }
@@ -31,8 +28,8 @@
   .menu-toggle {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 1px solid var(--line);
   }
@@ -54,11 +51,13 @@
     box-shadow: 0 15px 35px #0003;
     max-height: calc(100dvh - var(--header-height));
     overflow: auto;
+    overscroll-behavior: contain;
+    animation: menu-in 180ms ease-out;
   }
   .nav a {
     font-size: 16px;
     line-height: 1.35;
-    padding: 11px 0;
+    padding: 12px 4px;
   }
   .nav a.current::after {
     bottom: 6px;
@@ -66,7 +65,6 @@
     width: 28px;
   }
   .cord-rig {
-    right: -8px;
     height: 88px;
   }
   .project-layout {
@@ -260,8 +258,19 @@
   .project-top {
     margin-bottom: 15px;
   }
-  .product-shot > div {
-    aspect-ratio: 1.65;
+  .project-number {
+    margin-right: 26px;
+  }
+  .cord-rig {
+    right: calc(3px - var(--page-pad));
+  }
+  #amazon-ml .image-frame {
+    aspect-ratio: 0.94;
+    max-height: 520px;
+  }
+  .room-inlay {
+    width: 46vw;
+    opacity: 0.36;
   }
   .project-info h3 {
     font-size: 28px;
@@ -286,6 +295,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 16px;
+  }
+  .cv-contact {
+    column-gap: 18px;
   }
   .cv-grid {
     gap: 35px;
@@ -320,6 +332,7 @@
   }
   .room-title .eyebrow {
     font-size: 9px;
+    text-wrap: balance;
   }
   .practice-panel {
     padding: 19px;
@@ -362,6 +375,20 @@
   }
 }
 @media (max-width: 355px) {
+  .section-title h2,
+  .cv-heading h1 {
+    font-size: 42px;
+  }
+  .cv-actions {
+    gap: 8px;
+  }
+  .cv-actions a {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .cv-actions .btn {
+    padding-inline: 11px;
+  }
   .hero h1 {
     font-size: 44px;
   }
@@ -406,7 +433,7 @@
 }
 @media (max-width: 740px), (hover: none) and (pointer: coarse) {
   .gallery-exhibit {
-    --caption-height: 50px;
+    --caption-height: 66px;
     margin-top: 23px;
     --mobile-bay: clamp(148px, 48vw, 200px);
   }
@@ -440,28 +467,38 @@
   }
   .door-caption {
     font-size: 13px;
+    padding-bottom: 15px;
+  }
+  .door-link:not([data-centered]) .door-caption {
+    visibility: hidden;
   }
   .picture-light {
     top: 17px;
   }
   .rail-controls {
+    position: absolute;
+    inset: auto 9px 0;
+    height: var(--caption-height);
     display: flex;
     align-items: center;
-    gap: 9px;
+    justify-content: space-between;
+    color: var(--sign-ink);
+    pointer-events: none;
   }
   .rail-controls button {
-    width: 29px;
-    height: 29px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
+    width: 44px;
+    height: 44px;
+    pointer-events: auto;
+    border-color: color-mix(in srgb, currentColor 28%, transparent);
   }
-  .rail-controls span {
+  .rail-controls > span {
+    align-self: end;
+    margin-bottom: 9px;
     font:
-      9px ui-monospace,
+      10px ui-monospace,
       monospace;
-    color: var(--muted);
+    letter-spacing: 0.12em;
+    color: var(--sign-arrow);
   }
   .room-preview-layer {
     position: static;
@@ -471,8 +508,8 @@
     color: var(--ink);
   }
   .room-preview {
-    min-height: 9.75rem;
-    margin: 16px 2px 0;
+    min-height: 8.5rem;
+    margin: 14px 2px 0;
     padding: 4px 0 0 13px;
     border-left-color: var(--line);
   }
@@ -489,7 +526,55 @@
     gap: 5px;
   }
   .gallery-exhibit:not([data-previewing]) .door-link:not([data-centered]) {
-    opacity: 0.17;
+    opacity: 0.32;
+  }
+  .story-step button,
+  .dialog-actions button,
+  .dialog-head button,
+  .email-row button {
+    width: 44px;
+    height: 44px;
+  }
+  .notes button,
+  .text-link,
+  .contents-nav a,
+  .evidence-select button,
+  .evidence summary,
+  .foot-links a {
+    min-height: 44px;
+  }
+  .notes button {
+    padding: 0 2px;
+  }
+  .notes {
+    padding-top: 5px;
+  }
+}
+@media (max-width: 740px) and (max-height: 700px) {
+  .gallery {
+    padding-top: 28px;
+  }
+  .section-title {
+    gap: 8px;
+  }
+  .section-title h2 {
+    margin-top: 8px;
+  }
+  .gallery-exhibit {
+    --mobile-bay: clamp(138px, 25svh, 170px);
+    margin-top: 15px;
+  }
+  .door-bay {
+    padding-top: 34px;
+  }
+  .picture-light {
+    top: 12px;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
