@@ -23,6 +23,7 @@ import {
   cvFile,
   email,
   github,
+  linkedIn,
   projectHref,
   projects,
   rooms,
@@ -366,6 +367,9 @@ export function CvPage() {
             </NewTabLink>
             <NewTabLink className="text-link" href={github}>
               GitHub <ArrowUpRight size={14} aria-hidden="true" />
+            </NewTabLink>
+            <NewTabLink className="text-link" href={linkedIn}>
+              LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
             </NewTabLink>
             <a className="text-link" href={'mailto:' + email}>
               <Mail size={15} aria-hidden="true" /> {email}
